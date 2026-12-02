@@ -1,0 +1,16 @@
+# Maven build output
+target/
+
+# IntelliJ IDEA (contains your local settings and the DB password)
+.idea/
+*.iml
+out/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local secrets (never commit)
+.env
+*.env
+application-local.properties
