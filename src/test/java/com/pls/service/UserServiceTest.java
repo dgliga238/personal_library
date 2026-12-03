@@ -6,6 +6,7 @@ import com.pls.dto.request.UpdateProfileRequest;
 import com.pls.dto.response.UserProfileResponse;
 import com.pls.exception.DuplicateResourceException;
 import com.pls.exception.ResourceNotFoundException;
+import com.pls.mapper.view.OwnerViewFactory;
 import com.pls.repository.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -34,6 +36,10 @@ class UserServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    // A real factory (not a fake): it only converts objects, and the tests check its output.
+    @Spy
+    private OwnerViewFactory ownerViewFactory = new OwnerViewFactory();
 
     @InjectMocks
     private UserService userService;

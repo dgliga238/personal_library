@@ -6,7 +6,7 @@ import com.pls.dto.request.UpdateProfileRequest;
 import com.pls.dto.response.UserProfileResponse;
 import com.pls.exception.DuplicateResourceException;
 import com.pls.exception.ResourceNotFoundException;
-import com.pls.mapper.UserMapper;
+import com.pls.mapper.view.OwnerViewFactory;
 import com.pls.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,10 +17,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final OwnerViewFactory ownerViewFactory;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       OwnerViewFactory ownerViewFactory) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.ownerViewFactory = ownerViewFactory;
     }
 
     @Transactional
@@ -34,12 +37,12 @@ public class UserService {
             throw new DuplicateResourceException("Email is already registered");
         }
         User user = new User(request.username(), email, passwordEncoder.encode(request.password()));
-        return UserMapper.toProfileResponse(userRepository.save(user));
+        return ownerViewFactory.createProfileView(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
     public UserProfileResponse getProfile(Long userId) {
-        return UserMapper.toProfileResponse(findUser(userId));
+        return ownerViewFactory.createProfileView(findUser(userId));
     }
 
     @Transactional
@@ -52,7 +55,7 @@ public class UserService {
             user.setBio(blankToNull(request.bio()));
         }
         // No save() needed: the entity is managed, so Hibernate writes the changes when the transaction commits.
-        return UserMapper.toProfileResponse(user);
+        return ownerViewFactory.createProfileView(user);
     }
 
     private User findUser(Long userId) {

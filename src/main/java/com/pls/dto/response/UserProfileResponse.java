@@ -8,5 +8,5 @@ public record UserProfileResponse(
         String displayName,
         String bio,
         Instant memberSince
-) {
+) implements ProfileView {
 }

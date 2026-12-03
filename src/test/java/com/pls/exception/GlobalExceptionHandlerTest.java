@@ -99,6 +99,17 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("JSON value of the wrong type -> 400 naming the field")
+    void wrongValueType() throws Exception {
+        mockMvc.perform(post("/test/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\": \"Dune\", \"authors\": \"Herbert\", \"year\": \"long ago\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("year"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("has an invalid value"));
+    }
+
+    @Test
     @DisplayName("text where a number is expected -> 400")
     void typeMismatch() throws Exception {
         mockMvc.perform(get("/test/items/abc"))
@@ -157,7 +168,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(content().string(not(containsString("NullPointerException"))));
     }
 
-    record BookRequest(@NotBlank String title, @NotBlank String authors) {
+    record BookRequest(@NotBlank String title, @NotBlank String authors, Integer year) {
     }
 
     @RestController

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Called by Spring Security on every authenticated request to load the user behind the credentials.
- * The login may be a username or an email (FR-AUTH-04). Usernames cannot contain '@' (BR-ACC-01),
+ * The login may be a username or an email . Usernames cannot contain '@',
  * so an '@' means the user typed an email.
  */
 @Service

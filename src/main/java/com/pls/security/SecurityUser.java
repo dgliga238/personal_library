@@ -8,10 +8,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Adapter pattern: lets Spring Security (which only understands {@link UserDetails})
- * work with our {@link User} entity, without the entity depending on Spring Security.
- */
+// Adapter pattern: lets Spring Security work with User entity, without the entity depending on Spring Security.
+
 public class SecurityUser implements UserDetails {
 
     private static final List<GrantedAuthority> AUTHORITIES = List.of(new SimpleGrantedAuthority("ROLE_USER"));
