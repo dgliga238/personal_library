@@ -1,5 +1,6 @@
 package com.pls.exception;
 
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,9 +70,21 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(builder.build());
     }
 
+    // Valid JSON with a value of the wrong type, e.g. "condition": "EXCELLENT" or "pageCount": "many",
+    // is reported as a field error; anything else (broken or missing body) gets a general message.
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex,
                                                          HttpServletRequest request) {
+        if (ex.getCause() instanceof MismatchedInputException mismatch && !mismatch.getPath().isEmpty()) {
+            String field = mismatch.getPath().get(mismatch.getPath().size() - 1).getFieldName();
+            ApiError body = ApiError.builder()
+                    .status(HttpStatus.BAD_REQUEST)
+                    .message("Validation failed")
+                    .path(request.getRequestURI())
+                    .fieldError(field, "has an invalid value")
+                    .build();
+            return ResponseEntity.badRequest().body(body);
+        }
         return respond(HttpStatus.BAD_REQUEST, "Request body is missing or is not valid JSON", request);
     }
 

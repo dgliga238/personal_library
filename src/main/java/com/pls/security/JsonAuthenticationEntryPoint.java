@@ -15,7 +15,7 @@ import java.io.IOException;
 /**
  * Answers missing or wrong credentials with a 401 in the ApiError format.
  * Spring Security rejects these requests before any controller runs, so GlobalExceptionHandler never sees them.
- * No "WWW-Authenticate: Basic" header is sent: it would make browsers show their own login popup (CR-04).
+ * No "WWW-Authenticate: Basic" header is sent: it would make browsers show their own login popup .
  */
 @Component
 public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {

@@ -1,0 +1,104 @@
+package com.pls.service;
+
+import com.pls.domain.entity.Book;
+import com.pls.domain.entity.BookCopy;
+import com.pls.domain.entity.User;
+import com.pls.dto.request.CreateCopyRequest;
+import com.pls.dto.request.UpdateCopyRequest;
+import com.pls.dto.response.BookCopyResponse;
+import com.pls.dto.response.CopyView;
+import com.pls.dto.response.PageResponse;
+import com.pls.exception.ResourceNotFoundException;
+import com.pls.mapper.view.LibraryViewFactory;
+import com.pls.mapper.view.OwnerViewFactory;
+import com.pls.repository.BookCopyRepository;
+import com.pls.repository.UserRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class BookCopyService {
+
+    private final BookCopyRepository bookCopyRepository;
+    private final UserRepository userRepository;
+    private final BookService bookService;
+    private final OwnerViewFactory ownerViewFactory;
+
+    public BookCopyService(BookCopyRepository bookCopyRepository, UserRepository userRepository,
+                           BookService bookService, OwnerViewFactory ownerViewFactory) {
+        this.bookCopyRepository = bookCopyRepository;
+        this.userRepository = userRepository;
+        this.bookService = bookService;
+        this.ownerViewFactory = ownerViewFactory;
+    }
+
+    @Transactional
+    public BookCopyResponse addCopy(Long ownerId, CreateCopyRequest request) {
+        Book book = bookService.findOrCreate(request);
+        // getReferenceById does not query the database: the owner is only needed for its id (owner_id).
+        User owner = userRepository.getReferenceById(ownerId);
+        BookCopy copy = new BookCopy(book, owner, request.condition());
+        copy.setAcquisitionDate(request.acquisitionDate());
+        copy.setNote(blankToNull(request.note()));
+        copy.setLendable(request.lendable() == null || request.lendable());
+        return ownerViewFactory.createCopyView(bookCopyRepository.save(copy));
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<CopyView> listMyCopies(Long ownerId, int page, int size, String sort, String direction) {
+        return listCopies(ownerId, page, size, sort, direction, ownerViewFactory);
+    }
+
+    /**
+     * Lists a library with the given view family (Abstract Factory). The owner's list uses the owner factory;
+     * browsing another user's library will call this with the public factory.
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<CopyView> listCopies(Long ownerId, int page, int size, String sort, String direction,
+                                             LibraryViewFactory viewFactory) {
+        PageRequest pageRequest = PageRequest.of(page, size, toSort(sort, direction));
+        return PageResponse.of(bookCopyRepository.findByOwnerId(ownerId, pageRequest), viewFactory::createCopyView);
+    }
+
+    @Transactional(readOnly = true)
+    public BookCopyResponse getCopy(Long ownerId, Long copyId) {
+        return ownerViewFactory.createCopyView(findOwnCopy(ownerId, copyId));
+    }
+
+    @Transactional
+    public BookCopyResponse updateCopy(Long ownerId, Long copyId, UpdateCopyRequest request) {
+        BookCopy copy = findOwnCopy(ownerId, copyId);
+        copy.setCondition(request.condition());
+        copy.setAcquisitionDate(request.acquisitionDate());
+        copy.setNote(blankToNull(request.note()));
+        copy.setLendable(request.lendable());
+        return ownerViewFactory.createCopyView(copy);
+    }
+
+    @Transactional
+    public void deleteCopy(Long ownerId, Long copyId) {
+        bookCopyRepository.delete(findOwnCopy(ownerId, copyId));
+    }
+
+    private BookCopy findOwnCopy(Long ownerId, Long copyId) {
+        return bookCopyRepository.findByIdAndOwnerId(copyId, ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Book copy " + copyId + " not found"));
+    }
+
+    //  The id is a tie-breaker, so copies with the same title keep a stable order between pages.
+    private static Sort toSort(String sort, String direction) {
+        String property = switch (sort) {
+            case "author" -> "book.authors";
+            case "dateAdded" -> "createdAt";
+            default -> "book.title";
+        };
+        Sort.Direction sortDirection = "desc".equals(direction) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        return Sort.by(sortDirection, property).and(Sort.by("id"));
+    }
+
+    private static String blankToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
+    }
+}
