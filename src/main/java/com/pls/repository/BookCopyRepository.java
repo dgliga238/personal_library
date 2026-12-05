@@ -18,7 +18,9 @@ public interface BookCopyRepository extends JpaRepository<BookCopy, Long>, JpaSp
     @EntityGraph(attributePaths = "book")
     Page<BookCopy> findAll(Specification<BookCopy> specification, Pageable pageable);
 
-    // Searching by id AND owner: another user's copy is simply "not found" .
+    // Searching by id AND owner: another user's copy is simply "not found".
     @EntityGraph(attributePaths = "book")
     Optional<BookCopy> findByIdAndOwnerId(Long id, Long ownerId);
+
+    long countByOwnerId(Long ownerId);
 }

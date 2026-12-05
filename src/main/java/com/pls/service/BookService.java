@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Manages the shared book catalogue. A book with an ISBN exists only once .
+ * Manages the shared book catalogue. A book with an ISBN exists only once.
  */
 @Service
 public class BookService {
