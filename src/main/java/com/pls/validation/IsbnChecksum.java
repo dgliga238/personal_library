@@ -1,7 +1,7 @@
 package com.pls.validation;
 
 /**
- * ISBN helpers (BR-COPY-05). ISBNs are stored normalised: digits only, an ISBN-10 may end in 'X'.
+ * ISBN helpers. ISBNs are stored normalised: digits only, an ISBN-10 may end in 'X'.
  */
 public final class IsbnChecksum {
 

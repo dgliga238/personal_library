@@ -2,7 +2,7 @@ package com.pls.exception;
 
 /**
  * Thrown by services when a valid request breaks a business rule, e.g. deleting a copy that is on loan.
- * Mapped to 409 Conflict (FR-API-04).
+ * Mapped to 409 Conflict.
  */
 public class BusinessRuleException extends RuntimeException {
 

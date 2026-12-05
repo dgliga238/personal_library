@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
 
 /**
  * The value must be a valid ISBN-10 or ISBN-13 (hyphens and spaces allowed). Empty values are accepted,
- * because the ISBN is optional (FR-COLL-01).
+ * because the ISBN is optional.
  */
 @Documented
 @Constraint(validatedBy = IsbnConstraintValidator.class)

@@ -42,7 +42,7 @@ public class BookCopyController {
         return bookCopyService.addCopy(currentUser.getUserId(), request);
     }
 
-    // NFR-PERF-02: pages of 20 by default, at most 100.
+    // Pages of 20 by default, at most 100.
     @GetMapping
     public PageResponse<CopyView> listCopies(
             @AuthenticationPrincipal SecurityUser currentUser,

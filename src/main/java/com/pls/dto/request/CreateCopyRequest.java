@@ -52,7 +52,7 @@ public record CreateCopyRequest(
         @Size(max = 1000)
         String note,
 
-        // Null means "use the default": new copies are lendable (BR-VIS-03).
+        // Null means "use the default": new copies are lendable.
         Boolean lendable
 ) {
 }

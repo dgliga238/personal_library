@@ -29,7 +29,7 @@ public class UserService {
     @Transactional
     public UserProfileResponse register(RegisterRequest request) {
         String email = request.email().trim();
-        // FR-AUTH-02: both checks ignore case. The unique indexes in the DB are the final safety net.
+        // Both checks ignore case. The unique indexes in the DB are the final safety net.
         if (userRepository.existsByUsernameIgnoreCase(request.username())) {
             throw new DuplicateResourceException("Username is already taken");
         }

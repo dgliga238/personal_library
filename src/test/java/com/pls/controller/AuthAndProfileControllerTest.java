@@ -70,7 +70,7 @@ class AuthAndProfileControllerTest {
     }
 
     @Test
-    @DisplayName("register works without credentials -> 201, no password in the response (AC-01)")
+    @DisplayName("register works without credentials -> 201, no password in the response")
     void registerIsPublic() throws Exception {
         when(userService.register(any())).thenReturn(annaProfile);
 
@@ -96,7 +96,7 @@ class AuthAndProfileControllerTest {
     }
 
     @Test
-    @DisplayName("no credentials -> 401 in ApiError format, without browser login popup (AC-03)")
+    @DisplayName("no credentials -> 401 in ApiError format, without browser login popup")
     void meRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/me"))
                 .andExpect(status().isUnauthorized())
@@ -116,7 +116,7 @@ class AuthAndProfileControllerTest {
     }
 
     @Test
-    @DisplayName("login with correct credentials -> 200 with the own profile (UC-02)")
+    @DisplayName("login with correct credentials -> 200 with the own profile")
     void loginWithCorrectCredentials() throws Exception {
         when(userRepository.findByUsernameIgnoreCase("anna")).thenReturn(Optional.of(annaWithPassword("secret123")));
         when(userService.getProfile(7L)).thenReturn(annaProfile);
@@ -128,7 +128,7 @@ class AuthAndProfileControllerTest {
     }
 
     @Test
-    @DisplayName("login with email instead of username -> 200 (FR-AUTH-04)")
+    @DisplayName("login with email instead of username -> 200")
     void loginWithEmail() throws Exception {
         when(userRepository.findByEmailIgnoreCase("anna@example.com")).thenReturn(Optional.of(annaWithPassword("secret123")));
         when(userService.getProfile(7L)).thenReturn(annaProfile);
@@ -147,7 +147,7 @@ class AuthAndProfileControllerTest {
     }
 
     @Test
-    @DisplayName("GET /me returns the profile of the logged-in user (FR-PROF-01)")
+    @DisplayName("GET /me returns the profile of the logged-in user")
     void getOwnProfile() throws Exception {
         when(userService.getProfile(7L)).thenReturn(annaProfile);
 
@@ -157,7 +157,7 @@ class AuthAndProfileControllerTest {
     }
 
     @Test
-    @DisplayName("PATCH /me passes the changes for the logged-in user to the service (FR-PROF-02)")
+    @DisplayName("PATCH /me passes the changes for the logged-in user to the service")
     void updateOwnProfile() throws Exception {
         when(userService.updateProfile(eq(7L), any())).thenReturn(annaProfile);
 
@@ -180,7 +180,7 @@ class AuthAndProfileControllerTest {
     }
 
     @Test
-    @DisplayName("passwords are hashed with BCrypt, cost 10 (NFR-SEC-01)")
+    @DisplayName("passwords are hashed with BCrypt, cost 10")
     void bcryptCostTen() {
         String hash = passwordEncoder.encode("secret123");
 

@@ -39,7 +39,7 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 
-    // @Valid on a request body failed, e.g. a blank title (FR-API-02).
+    // @Valid on a request body failed, e.g. a blank title.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleInvalidBody(MethodArgumentNotValidException ex, HttpServletRequest request) {
         ApiError.Builder builder = ApiError.builder()
@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(builder.build());
     }
 
-    // A constraint on a request parameter failed, e.g. @Max(100) on the page size (NFR-PERF-02).
+    // A constraint on a request parameter failed, e.g. @Max(100) on the page size.
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ApiError> handleInvalidParameters(HandlerMethodValidationException ex,
                                                             HttpServletRequest request) {
@@ -113,7 +113,7 @@ public class GlobalExceptionHandler {
     }
 
     // A database constraint caught something the service did not check, e.g. two registrations
-    // with the same username at the same moment (NFR-REL-02). The DB message is not shown to the client.
+    // with the same username at the same moment. The DB message is not shown to the client.
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex,
                                                         HttpServletRequest request) {
@@ -121,7 +121,7 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.CONFLICT, "The request conflicts with existing data", request);
     }
 
-    // Anything unexpected is a bug: full details go to the log (NFR-OBS-01), never to the client.
+    // Anything unexpected is a bug: full details go to the log, never to the client.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);

@@ -37,7 +37,7 @@ class BookServiceTest {
     }
 
     @Test
-    @DisplayName("reuses the existing book when the ISBN is already known (FR-COLL-02, AC-04)")
+    @DisplayName("reuses the existing book when the ISBN is already known")
     void reusesExistingBook() {
         Book existing = Book.builder().isbn("9780132350884").title("Clean Code").authors("Robert C. Martin").build();
         when(bookRepository.findByIsbn("9780132350884")).thenReturn(Optional.of(existing));
