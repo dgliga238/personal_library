@@ -3,6 +3,7 @@ package com.pls.controller;
 import com.pls.config.SecurityConfig;
 import com.pls.domain.entity.User;
 import com.pls.domain.enums.CopyCondition;
+import com.pls.dto.request.CopySearchCriteria;
 import com.pls.dto.request.UpdateCopyRequest;
 import com.pls.dto.response.BookCopyResponse;
 import com.pls.dto.response.BookResponse;
@@ -111,7 +112,7 @@ class BookCopyControllerTest {
     @Test
     @DisplayName("GET lists the library as a page")
     void listCopies() throws Exception {
-        when(bookCopyService.listMyCopies(7L, 0, 20, "title", "asc"))
+        when(bookCopyService.listMyCopies(7L, new CopySearchCriteria(null, null, null), 0, 20, "title", "asc"))
                 .thenReturn(new PageResponse<>(List.of(duneCopy), 0, 20, 1, 1));
 
         mockMvc.perform(get("/api/v1/me/copies").with(anna()))
@@ -119,6 +120,27 @@ class BookCopyControllerTest {
                 .andExpect(jsonPath("$.content[0].book.title").value("Dune"))
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    @DisplayName("GET with ?q=&genre=&lendable= passes the search to the service")
+    void searchParameters() throws Exception {
+        CopySearchCriteria criteria = new CopySearchCriteria("dune", "Science fiction", true);
+        when(bookCopyService.listMyCopies(7L, criteria, 0, 20, "title", "asc"))
+                .thenReturn(new PageResponse<>(List.of(duneCopy), 0, 20, 1, 1));
+
+        mockMvc.perform(get("/api/v1/me/copies").with(anna())
+                        .param("q", "dune").param("genre", "Science fiction").param("lendable", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].book.title").value("Dune"));
+    }
+
+    @Test
+    @DisplayName("GET with lendable=maybe -> 400 naming the field")
+    void searchWrongLendable() throws Exception {
+        mockMvc.perform(get("/api/v1/me/copies").with(anna()).param("lendable", "maybe"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("lendable"));
     }
 
     @Test
@@ -131,7 +153,7 @@ class BookCopyControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("sort"));
 
-        verify(bookCopyService, org.mockito.Mockito.never()).listMyCopies(any(), anyInt(), anyInt(), anyString(), anyString());
+        verify(bookCopyService, org.mockito.Mockito.never()).listMyCopies(any(), any(), anyInt(), anyInt(), anyString(), anyString());
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.pls.domain.entity.Book;
 import com.pls.domain.entity.BookCopy;
 import com.pls.domain.entity.User;
 import com.pls.domain.enums.CopyCondition;
+import com.pls.dto.request.CopySearchCriteria;
 import com.pls.dto.request.CreateCopyRequest;
 import com.pls.dto.request.UpdateCopyRequest;
 import com.pls.dto.response.BookCopyResponse;
@@ -13,17 +14,19 @@ import com.pls.exception.ResourceNotFoundException;
 import com.pls.mapper.view.OwnerViewFactory;
 import com.pls.repository.BookCopyRepository;
 import com.pls.repository.UserRepository;
+import com.pls.service.search.CopyFilter;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -36,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -55,11 +59,17 @@ class BookCopyServiceTest {
     @Spy
     private OwnerViewFactory ownerViewFactory = new OwnerViewFactory();
 
-    @InjectMocks
     private BookCopyService bookCopyService;
 
     private final User anna = new User("anna", "anna@example.com", "hash");
     private final Book dune = Book.builder().title("Dune").authors("Frank Herbert").build();
+
+    private final CopySearchCriteria noSearch = new CopySearchCriteria(null, null, null);
+
+    @BeforeEach
+    void setUp() {
+        bookCopyService = new BookCopyService(bookCopyRepository, userRepository, bookService, ownerViewFactory, List.of());
+    }
 
     private static CreateCopyRequest createRequest(Boolean lendable) {
         return new CreateCopyRequest(null, "Dune", "Frank Herbert", null, null, null, null, null,
@@ -103,7 +113,7 @@ class BookCopyServiceTest {
         assertThrows(ResourceNotFoundException.class,
                 () -> bookCopyService.updateCopy(8L, 42L, new UpdateCopyRequest(CopyCondition.POOR, null, null, false)));
         assertThrows(ResourceNotFoundException.class, () -> bookCopyService.deleteCopy(8L, 42L));
-        verify(bookCopyRepository, never()).delete(any());
+        verify(bookCopyRepository, never()).delete(any(BookCopy.class));
     }
 
     @Test
@@ -138,15 +148,36 @@ class BookCopyServiceTest {
     @DisplayName("listMyCopies sorts by the requested field, with the id as tie-breaker (FR-COLL-04)")
     void listSortsByRequestedField() {
         BookCopy copy = new BookCopy(dune, anna, CopyCondition.GOOD);
-        when(bookCopyRepository.findByOwnerId(eq(7L), any(Pageable.class)))
+        when(bookCopyRepository.findAll(any(Specification.class), any(Pageable.class)))
                 .thenAnswer(invocation -> new PageImpl<>(List.of(copy), invocation.getArgument(1), 1));
 
-        PageResponse<CopyView> page = bookCopyService.listMyCopies(7L, 0, 20, "author", "desc");
+        PageResponse<CopyView> page = bookCopyService.listMyCopies(7L, noSearch, 0, 20, "author", "desc");
 
         ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
-        verify(bookCopyRepository).findByOwnerId(eq(7L), pageable.capture());
+        verify(bookCopyRepository).findAll(any(Specification.class), pageable.capture());
         assertEquals(Sort.by(Sort.Direction.DESC, "book.authors").and(Sort.by("id")), pageable.getValue().getSort());
         assertEquals(1, page.totalElements());
         assertTrue(page.content().get(0) instanceof BookCopyResponse);
+    }
+
+    @Test
+    @DisplayName("the search uses only the filters that are active (Strategy)")
+    @SuppressWarnings("unchecked")
+    void searchUsesOnlyActiveFilters() {
+        CopyFilter activeFilter = mock(CopyFilter.class);
+        CopyFilter inactiveFilter = mock(CopyFilter.class);
+        CopySearchCriteria criteria = new CopySearchCriteria("dune", null, null);
+        when(activeFilter.isActive(criteria)).thenReturn(true);
+        when(activeFilter.toSpecification(criteria)).thenReturn((root, query, cb) -> null);
+        when(inactiveFilter.isActive(criteria)).thenReturn(false);
+        when(bookCopyRepository.findAll(any(Specification.class), any(Pageable.class)))
+                .thenAnswer(invocation -> new PageImpl<>(List.of(), invocation.getArgument(1), 0));
+        BookCopyService service = new BookCopyService(bookCopyRepository, userRepository, bookService,
+                ownerViewFactory, List.of(activeFilter, inactiveFilter));
+
+        service.listMyCopies(7L, criteria, 0, 20, "title", "asc");
+
+        verify(activeFilter).toSpecification(criteria);
+        verify(inactiveFilter, never()).toSpecification(any());
     }
 }

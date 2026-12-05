@@ -1,5 +1,6 @@
 package com.pls.controller;
 
+import com.pls.dto.request.CopySearchCriteria;
 import com.pls.dto.request.CreateCopyRequest;
 import com.pls.dto.request.UpdateCopyRequest;
 import com.pls.dto.response.BookCopyResponse;
@@ -48,8 +49,9 @@ public class BookCopyController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "title") @Pattern(regexp = "title|author|dateAdded") String sort,
-            @RequestParam(defaultValue = "asc") @Pattern(regexp = "asc|desc") String direction) {
-        return bookCopyService.listMyCopies(currentUser.getUserId(), page, size, sort, direction);
+            @RequestParam(defaultValue = "asc") @Pattern(regexp = "asc|desc") String direction,
+            CopySearchCriteria criteria) {
+        return bookCopyService.listMyCopies(currentUser.getUserId(), criteria, page, size, sort, direction);
     }
 
     @GetMapping("/{copyId}")
