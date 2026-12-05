@@ -3,6 +3,7 @@ package com.pls.service;
 import com.pls.domain.entity.Book;
 import com.pls.domain.entity.BookCopy;
 import com.pls.domain.entity.User;
+import com.pls.dto.request.CopySearchCriteria;
 import com.pls.dto.request.CreateCopyRequest;
 import com.pls.dto.request.UpdateCopyRequest;
 import com.pls.dto.response.BookCopyResponse;
@@ -13,10 +14,14 @@ import com.pls.mapper.view.LibraryViewFactory;
 import com.pls.mapper.view.OwnerViewFactory;
 import com.pls.repository.BookCopyRepository;
 import com.pls.repository.UserRepository;
+import com.pls.service.search.CopyFilter;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class BookCopyService {
@@ -25,13 +30,16 @@ public class BookCopyService {
     private final UserRepository userRepository;
     private final BookService bookService;
     private final OwnerViewFactory ownerViewFactory;
+    private final List<CopyFilter> filters;
 
+    // Spring finds every class that implements CopyFilter and passes them all in this list (Strategy pattern).
     public BookCopyService(BookCopyRepository bookCopyRepository, UserRepository userRepository,
-                           BookService bookService, OwnerViewFactory ownerViewFactory) {
+                           BookService bookService, OwnerViewFactory ownerViewFactory, List<CopyFilter> filters) {
         this.bookCopyRepository = bookCopyRepository;
         this.userRepository = userRepository;
         this.bookService = bookService;
         this.ownerViewFactory = ownerViewFactory;
+        this.filters = filters;
     }
 
     @Transactional
@@ -47,8 +55,9 @@ public class BookCopyService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<CopyView> listMyCopies(Long ownerId, int page, int size, String sort, String direction) {
-        return listCopies(ownerId, page, size, sort, direction, ownerViewFactory);
+    public PageResponse<CopyView> listMyCopies(Long ownerId, CopySearchCriteria criteria,
+                                               int page, int size, String sort, String direction) {
+        return listCopies(ownerId, criteria, page, size, sort, direction, ownerViewFactory);
     }
 
     /**
@@ -56,10 +65,24 @@ public class BookCopyService {
      * browsing another user's library will call this with the public factory.
      */
     @Transactional(readOnly = true)
-    public PageResponse<CopyView> listCopies(Long ownerId, int page, int size, String sort, String direction,
+    public PageResponse<CopyView> listCopies(Long ownerId, CopySearchCriteria criteria,
+                                             int page, int size, String sort, String direction,
                                              LibraryViewFactory viewFactory) {
         PageRequest pageRequest = PageRequest.of(page, size, toSort(sort, direction));
-        return PageResponse.of(bookCopyRepository.findByOwnerId(ownerId, pageRequest), viewFactory::createCopyView);
+        return PageResponse.of(bookCopyRepository.findAll(buildSearch(ownerId, criteria), pageRequest),
+                viewFactory::createCopyView);
+    }
+
+    // Always "copies of this owner", plus one condition for every filter the user asked for.
+    // This method does not know which filters exist: adding a filter means adding one class.
+    private Specification<BookCopy> buildSearch(Long ownerId, CopySearchCriteria criteria) {
+        Specification<BookCopy> search = (root, query, cb) -> cb.equal(root.get("owner").get("id"), ownerId);
+        for (CopyFilter filter : filters) {
+            if (filter.isActive(criteria)) {
+                search = search.and(filter.toSpecification(criteria));
+            }
+        }
+        return search;
     }
 
     @Transactional(readOnly = true)
