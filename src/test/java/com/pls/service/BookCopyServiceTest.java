@@ -10,9 +10,11 @@ import com.pls.dto.request.UpdateCopyRequest;
 import com.pls.dto.response.BookCopyResponse;
 import com.pls.dto.response.CopyView;
 import com.pls.dto.response.PageResponse;
+import com.pls.exception.BusinessRuleException;
 import com.pls.exception.ResourceNotFoundException;
 import com.pls.mapper.view.OwnerViewFactory;
 import com.pls.repository.BookCopyRepository;
+import com.pls.repository.LoanRepository;
 import com.pls.repository.UserRepository;
 import com.pls.service.search.CopyFilter;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,6 +58,9 @@ class BookCopyServiceTest {
     @Mock
     private BookService bookService;
 
+    @Mock
+    private LoanRepository loanRepository;
+
     @Spy
     private OwnerViewFactory ownerViewFactory = new OwnerViewFactory();
 
@@ -68,7 +73,7 @@ class BookCopyServiceTest {
 
     @BeforeEach
     void setUp() {
-        bookCopyService = new BookCopyService(bookCopyRepository, userRepository, bookService, ownerViewFactory, List.of());
+        bookCopyService = new BookCopyService(bookCopyRepository, userRepository, bookService, ownerViewFactory, List.of(), loanRepository);
     }
 
     private static CreateCopyRequest createRequest(Boolean lendable) {
@@ -77,7 +82,7 @@ class BookCopyServiceTest {
     }
 
     @Test
-    @DisplayName("addCopy links the copy to the book and the owner; new copies are lendable by default (BR-VIS-03)")
+    @DisplayName("addCopy links the copy to the book and the owner; new copies are lendable by default")
     void addCopyDefaultsToLendable() {
         when(bookService.findOrCreate(any())).thenReturn(dune);
         when(userRepository.getReferenceById(7L)).thenReturn(anna);
@@ -105,7 +110,7 @@ class BookCopyServiceTest {
     }
 
     @Test
-    @DisplayName("another user's copy is 'not found' (BR-COPY-02, AC-05)")
+    @DisplayName("another user's copy is 'not found'")
     void otherUsersCopyIsNotFound() {
         when(bookCopyRepository.findByIdAndOwnerId(42L, 8L)).thenReturn(Optional.empty());
 
@@ -134,6 +139,17 @@ class BookCopyServiceTest {
     }
 
     @Test
+    @DisplayName("a copy that is on loan cannot be deleted -> BusinessRuleException (409)")
+    void deleteCopyOnLoan() {
+        BookCopy copy = new BookCopy(dune, anna, CopyCondition.GOOD);
+        when(bookCopyRepository.findByIdAndOwnerId(42L, 7L)).thenReturn(Optional.of(copy));
+        when(loanRepository.existsByCopyIdAndReturnDateIsNull(42L)).thenReturn(true);
+
+        assertThrows(BusinessRuleException.class, () -> bookCopyService.deleteCopy(7L, 42L));
+        verify(bookCopyRepository, never()).delete(any(BookCopy.class));
+    }
+
+    @Test
     @DisplayName("deleteCopy deletes the owner's copy")
     void deleteCopy() {
         BookCopy copy = new BookCopy(dune, anna, CopyCondition.GOOD);
@@ -145,7 +161,7 @@ class BookCopyServiceTest {
     }
 
     @Test
-    @DisplayName("listMyCopies sorts by the requested field, with the id as tie-breaker (FR-COLL-04)")
+    @DisplayName("listMyCopies sorts by the requested field, with the id as tie-breaker")
     void listSortsByRequestedField() {
         BookCopy copy = new BookCopy(dune, anna, CopyCondition.GOOD);
         when(bookCopyRepository.findAll(any(Specification.class), any(Pageable.class)))
@@ -173,7 +189,7 @@ class BookCopyServiceTest {
         when(bookCopyRepository.findAll(any(Specification.class), any(Pageable.class)))
                 .thenAnswer(invocation -> new PageImpl<>(List.of(), invocation.getArgument(1), 0));
         BookCopyService service = new BookCopyService(bookCopyRepository, userRepository, bookService,
-                ownerViewFactory, List.of(activeFilter, inactiveFilter));
+                ownerViewFactory, List.of(activeFilter, inactiveFilter), loanRepository);
 
         service.listMyCopies(7L, criteria, 0, 20, "title", "asc");
 

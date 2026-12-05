@@ -144,7 +144,7 @@ class BookCopyControllerTest {
     }
 
     @Test
-    @DisplayName("GET with page size above 100 or an unknown sort -> 400 (NFR-PERF-02)")
+    @DisplayName("GET with page size above 100 or an unknown sort -> 400")
     void listCopiesValidation() throws Exception {
         mockMvc.perform(get("/api/v1/me/copies").param("size", "500").with(anna()))
                 .andExpect(status().isBadRequest())
@@ -157,7 +157,7 @@ class BookCopyControllerTest {
     }
 
     @Test
-    @DisplayName("GET a copy that is not yours -> 404 (AC-05)")
+    @DisplayName("GET a copy that is not yours -> 404")
     void getOtherUsersCopy() throws Exception {
         when(bookCopyService.getCopy(7L, 99L)).thenThrow(new ResourceNotFoundException("Book copy 99 not found"));
 

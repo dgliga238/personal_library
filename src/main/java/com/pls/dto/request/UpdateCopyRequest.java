@@ -8,8 +8,8 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 /**
- * Replaces the copy's own data (PUT, FR-COLL-06, FR-COLL-08). The shared book details cannot be changed
- * (FR-COLL-09). Optional fields sent as null are cleared.
+ * Replaces the copy's own data (PUT). The shared book details cannot be changed here.
+ * Optional fields sent as null are cleared.
  */
 public record UpdateCopyRequest(
 

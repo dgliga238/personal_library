@@ -48,7 +48,7 @@ class UserServiceTest {
             new RegisterRequest("anna", " anna@example.com ", "secret123");
 
     @Test
-    @DisplayName("register stores a hashed password, never the plain one (FR-AUTH-03)")
+    @DisplayName("register stores a hashed password, never the plain one")
     void registerHashesPassword() {
         when(passwordEncoder.encode("secret123")).thenReturn("$2a$10$hashed");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -63,7 +63,7 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("register rejects a username that exists in any letter case (FR-AUTH-02)")
+    @DisplayName("register rejects a username that exists in any letter case")
     void registerRejectsDuplicateUsername() {
         when(userRepository.existsByUsernameIgnoreCase("anna")).thenReturn(true);
 

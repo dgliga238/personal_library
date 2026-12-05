@@ -12,7 +12,9 @@ import com.pls.dto.response.PageResponse;
 import com.pls.exception.ResourceNotFoundException;
 import com.pls.mapper.view.LibraryViewFactory;
 import com.pls.mapper.view.OwnerViewFactory;
+import com.pls.exception.BusinessRuleException;
 import com.pls.repository.BookCopyRepository;
+import com.pls.repository.LoanRepository;
 import com.pls.repository.UserRepository;
 import com.pls.service.search.CopyFilter;
 import org.springframework.data.domain.PageRequest;
@@ -31,15 +33,18 @@ public class BookCopyService {
     private final BookService bookService;
     private final OwnerViewFactory ownerViewFactory;
     private final List<CopyFilter> filters;
+    private final LoanRepository loanRepository;
 
     // Spring finds every class that implements CopyFilter and passes them all in this list (Strategy pattern).
     public BookCopyService(BookCopyRepository bookCopyRepository, UserRepository userRepository,
-                           BookService bookService, OwnerViewFactory ownerViewFactory, List<CopyFilter> filters) {
+                           BookService bookService, OwnerViewFactory ownerViewFactory, List<CopyFilter> filters,
+                           LoanRepository loanRepository) {
         this.bookCopyRepository = bookCopyRepository;
         this.userRepository = userRepository;
         this.bookService = bookService;
         this.ownerViewFactory = ownerViewFactory;
         this.filters = filters;
+        this.loanRepository = loanRepository;
     }
 
     @Transactional
@@ -102,7 +107,11 @@ public class BookCopyService {
 
     @Transactional
     public void deleteCopy(Long ownerId, Long copyId) {
-        bookCopyRepository.delete(findOwnCopy(ownerId, copyId));
+        BookCopy copy = findOwnCopy(ownerId, copyId);
+        if (loanRepository.existsByCopyIdAndReturnDateIsNull(copyId)) {
+            throw new BusinessRuleException("A copy that is on loan cannot be deleted");
+        }
+        bookCopyRepository.delete(copy);
     }
 
     private BookCopy findOwnCopy(Long ownerId, Long copyId) {

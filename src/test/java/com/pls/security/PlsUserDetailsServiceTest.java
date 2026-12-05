@@ -43,7 +43,7 @@ class PlsUserDetailsServiceTest {
     }
 
     @Test
-    @DisplayName("finds the user by email when the login contains '@' (FR-AUTH-04)")
+    @DisplayName("finds the user by email when the login contains '@'")
     void loadsByEmail() {
         when(userRepository.findByEmailIgnoreCase("Anna@Example.com")).thenReturn(Optional.of(anna));
 
