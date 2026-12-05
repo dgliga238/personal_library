@@ -67,7 +67,7 @@ public class BookCopyService {
 
     /**
      * Lists a library with the given view family (Abstract Factory). The owner's list uses the owner factory;
-     * browsing another user's library will call this with the public factory.
+     * DiscoveryFacade calls it with the public factory.
      */
     @Transactional(readOnly = true)
     public PageResponse<CopyView> listCopies(Long ownerId, CopySearchCriteria criteria,

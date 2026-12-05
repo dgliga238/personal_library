@@ -13,7 +13,7 @@ import java.time.LocalDate;
 /**
  * Adds a copy to the user's library : the book details plus the copy's own data.
  * If a book with the same ISBN already exists, the existing book is reused and the book details sent
- * here are ignored .
+ * here are ignored.
  */
 public record CreateCopyRequest(
 
