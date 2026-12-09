@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My profile - Personal Library System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="menu"></header>
+
+<main style="max-width: 620px">
+    <div class="page-title"><h1>My profile</h1></div>
+
+    <div id="message" class="message" hidden></div>
+
+    <div class="card">
+        <dl class="details">
+            <dt>Username</dt><dd id="username"></dd>
+            <dt>Email</dt><dd id="email"></dd>
+            <dt>Member since</dt><dd id="member-since"></dd>
+        </dl>
+        <p class="muted">Other users see your username, display name, bio and books, never your email.
+            <a id="public-link" href="#">See your public page</a></p>
+    </div>
+
+    <form id="profile-form" class="card">
+        <h2>Public details</h2>
+        <label>Display name<input name="displayName" maxlength="50"></label>
+        <label>About you<textarea name="bio" rows="4" maxlength="500"></textarea></label>
+        <button type="submit" class="primary">Save</button>
+    </form>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/profile.js"></script>
+</body>
+</html>

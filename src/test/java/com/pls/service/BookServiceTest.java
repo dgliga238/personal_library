@@ -1,7 +1,9 @@
 package com.pls.service;
 
 import com.pls.domain.entity.Book;
+import com.pls.domain.enums.ReadingStatus;
 import com.pls.dto.request.CreateCopyRequest;
+import com.pls.dto.request.TrackBookRequest;
 import com.pls.domain.enums.CopyCondition;
 import com.pls.repository.BookRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -73,5 +75,31 @@ class BookServiceTest {
         verify(bookRepository).save(saved.capture());
         assertNull(saved.getValue().getIsbn());
         verify(bookRepository, never()).findByIsbn(any());
+    }
+
+    @Test
+    @DisplayName("a book for the reading list is found by ISBN in the same way")
+    void readingListBookReusesExistingBook() {
+        Book existing = Book.builder().isbn("9780132350884").title("Clean Code").authors("Robert C. Martin").build();
+        when(bookRepository.findByIsbn("9780132350884")).thenReturn(Optional.of(existing));
+
+        Book result = bookService.findOrCreate(new TrackBookRequest("978-0-13-235088-4", "Other title", "Someone",
+                null, ReadingStatus.TO_READ));
+
+        assertSame(existing, result);
+        verify(bookRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("a book for the reading list without ISBN is created from title and author")
+    void readingListBookIsCreated() {
+        when(bookRepository.save(any(Book.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Book result = bookService.findOrCreate(new TrackBookRequest(" ", " The Hobbit ", "J. R. R. Tolkien",
+                "Fantasy", ReadingStatus.TO_READ));
+
+        assertNull(result.getIsbn());
+        assertEquals("The Hobbit", result.getTitle());
+        assertEquals("Fantasy", result.getGenre());
     }
 }

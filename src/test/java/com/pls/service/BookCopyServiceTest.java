@@ -84,7 +84,7 @@ class BookCopyServiceTest {
     @Test
     @DisplayName("addCopy links the copy to the book and the owner; new copies are lendable by default")
     void addCopyDefaultsToLendable() {
-        when(bookService.findOrCreate(any())).thenReturn(dune);
+        when(bookService.findOrCreate(any(CreateCopyRequest.class))).thenReturn(dune);
         when(userRepository.getReferenceById(7L)).thenReturn(anna);
         when(bookCopyRepository.save(any(BookCopy.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -102,7 +102,7 @@ class BookCopyServiceTest {
     @Test
     @DisplayName("addCopy respects lendable = false")
     void addCopyNotLendable() {
-        when(bookService.findOrCreate(any())).thenReturn(dune);
+        when(bookService.findOrCreate(any(CreateCopyRequest.class))).thenReturn(dune);
         when(userRepository.getReferenceById(7L)).thenReturn(anna);
         when(bookCopyRepository.save(any(BookCopy.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
