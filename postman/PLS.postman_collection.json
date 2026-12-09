@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "856ee254-2470-41a1-a01c-c077baa1c236",
+    "_postman_id": "46548c57-90f6-4cec-907c-fc30601efb02",
     "name": "Personal Library System (PLS)",
     "description": "Full test of the PLS REST API. Start the application, then run the whole collection with the Collection Runner (top to bottom). Every run creates new users, so it can be repeated.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -78,6 +78,14 @@
     },
     {
       "key": "duneLoanId",
+      "value": ""
+    },
+    {
+      "key": "hobbitBookId",
+      "value": ""
+    },
+    {
+      "key": "borrowingId",
       "value": ""
     }
   ],
@@ -876,7 +884,10 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                   "const json = pm.response.json();",
-                  "pm.test(\"2 science fiction books\", () => pm.expect(json.totalElements).to.eql(2));"
+                  "",
+                  "const titles = json.content.map(c => c.book.title);",
+                  "pm.test(\"Solaris is science fiction\", () => pm.expect(titles).to.include(\"Solaris\"));",
+                  "pm.test(\"Emma (classic) is not\", () => pm.expect(titles).to.not.include(\"Emma\"));"
                 ]
               }
             }
@@ -1494,6 +1505,276 @@
       ]
     },
     {
+      "name": "5b. Books I borrowed from someone without an account",
+      "description": "Recorded by the borrower: the person who lent the book has no account. Separate from loans between users.",
+      "item": [
+        {
+          "name": "Record a book borrowed from Ion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/borrowings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "borrowings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Name of the Rose\",\n  \"authors\": \"Umberto Eco\",\n  \"lenderName\": \"Ion\",\n  \"lenderDescription\": \"neighbour\",\n  \"borrowedOn\": \"{{today}}\",\n  \"dueDate\": \"{{dueDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.collectionVariables.set(\"borrowingId\", json.id);",
+                  "pm.test(\"Keeps who lent it\", () => pm.expect(json.lenderName).to.eql(\"Ion\"));",
+                  "pm.test(\"Status ACTIVE\", () => pm.expect(json.status).to.eql(\"ACTIVE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Without the lender's name -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/borrowings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "borrowings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Some book\",\n  \"authors\": \"Someone\",\n  \"borrowedOn\": \"{{today}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"lenderName is required\", () => pm.expect(json.fieldErrors.map(e => e.field)).to.include(\"lenderName\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my borrowings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/borrowings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "borrowings"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"1 borrowing\", () => pm.expect(json.totalElements).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bob cannot see or change it -> 404",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/borrowings/{{borrowingId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "borrowings",
+                "{{borrowingId}}",
+                "return"
+              ]
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{bobName}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark it given back",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/borrowings/{{borrowingId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "borrowings",
+                "{{borrowingId}}",
+                "return"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Status RETURNED\", () => pm.expect(json.status).to.eql(\"RETURNED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Give it back again -> 409",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/borrowings/{{borrowingId}}/return",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "borrowings",
+                "{{borrowingId}}",
+                "return"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "It is not in my library",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/copies?q=rose",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "copies"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "rose"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Not in my library\", () => pm.expect(json.totalElements).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "6. Reading  [State, Observer]",
       "description": "ReadingStatus (State) decides which changes are allowed. Every change is announced by ReadingStatusPublisher; ReadingHistoryRecorder (Observer) saves it as history.",
       "item": [
@@ -2012,6 +2293,172 @@
           ]
         },
         {
+          "name": "Track a book I do not own (want to read)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/reading",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "reading"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Hobbit\",\n  \"authors\": \"J. R. R. Tolkien\",\n  \"isbn\": \"9780547928227\",\n  \"status\": \"TO_READ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Status TO_READ\", () => pm.expect(json.status).to.eql(\"TO_READ\"));",
+                  "pm.collectionVariables.set(\"hobbitBookId\", json.book.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Track the same book again -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/reading",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "reading"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"The Hobbit\",\n  \"authors\": \"J. R. R. Tolkien\",\n  \"isbn\": \"9780547928227\",\n  \"status\": \"TO_READ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Track a book without a title -> 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/reading",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "reading"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authors\": \"Somebody\",\n  \"status\": \"TO_READ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The Hobbit is not added to my library",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/copies?q=hobbit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "copies"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "hobbit"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Not in my library\", () => pm.expect(json.totalElements).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Remove the rating",
           "request": {
             "method": "DELETE",
@@ -2343,6 +2790,35 @@
       "name": "8. Clean up",
       "description": "Deleting a copy that is not on loan works.",
       "item": [
+        {
+          "name": "Delete the borrowing record",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/borrowings/{{borrowingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "borrowings",
+                "{{borrowingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Delete Emma",
           "request": {

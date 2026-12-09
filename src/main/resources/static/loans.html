@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loans - Personal Library System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="menu"></header>
+
+<main>
+    <div class="page-title">
+        <h1>Loans</h1>
+        <button id="lend-button" class="primary">+ Lend a book</button>
+    </div>
+
+    <div id="message" class="message" hidden></div>
+
+    <form id="lend-form" class="card" hidden>
+        <h2>Lend a book</h2>
+        <label>Book *
+            <select name="copyId"></select>
+            <span class="muted">Only your lendable books that are at home are listed.</span>
+        </label>
+
+        <div class="choice">
+            <label><input type="radio" name="borrowerType" value="user" checked> A registered user</label>
+            <label><input type="radio" name="borrowerType" value="external"> A friend without an account</label>
+        </div>
+        <div id="user-fields">
+            <label>Username *<input name="borrowerUsername" autocomplete="off"></label>
+        </div>
+        <div id="external-fields" hidden>
+            <div class="grid-2">
+                <label>Name *<input name="externalName" maxlength="100"></label>
+                <label>Who is it? (optional)<input name="externalDescription" maxlength="255" placeholder="colleague from work"></label>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <label>Loan date *<input name="loanDate" type="date"></label>
+            <label>Return by *<input name="dueDate" type="date"></label>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="primary">Lend</button>
+            <button type="button" id="cancel-button">Cancel</button>
+        </div>
+    </form>
+
+    <section>
+        <div class="section-title">
+            <h2>Books I lent</h2>
+            <label class="inline muted"><input id="open-only" type="checkbox" checked> Only books not returned yet</label>
+        </div>
+        <ul id="lent" class="list"></ul>
+        <div id="lent-pager" class="pager"></div>
+    </section>
+
+    <section>
+        <div class="section-title">
+            <h2>Books I borrowed</h2>
+            <button id="borrow-button">+ Record a book I borrowed</button>
+        </div>
+
+        <!-- For books borrowed from someone without an account. Loans from users are recorded by the lender. -->
+        <form id="borrow-form" class="card" hidden>
+            <h2>A book I borrowed from someone without an account</h2>
+            <div class="grid-2">
+                <label>Title *<input name="title" maxlength="255"></label>
+                <label>Author(s) *<input name="authors" maxlength="500"></label>
+                <label>ISBN (shows the cover)<input name="isbn"></label>
+                <label>Genre<input name="genre" maxlength="50"></label>
+                <label>Borrowed from (name) *<input name="lenderName" maxlength="100"></label>
+                <label>Who is it? (optional)<input name="lenderDescription" maxlength="255" placeholder="neighbour"></label>
+                <label>Borrowed on *<input name="borrowedOn" type="date"></label>
+                <label>Return by (optional)<input name="dueDate" type="date"></label>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="primary">Save</button>
+                <button type="button" id="borrow-cancel">Cancel</button>
+            </div>
+        </form>
+
+        <ul id="borrowed" class="list"></ul>
+    </section>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/loans.js"></script>
+</body>
+</html>

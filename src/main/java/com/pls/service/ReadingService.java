@@ -3,9 +3,11 @@ package com.pls.service;
 import com.pls.domain.entity.Book;
 import com.pls.domain.entity.ReadingEntry;
 import com.pls.domain.enums.ReadingStatus;
+import com.pls.dto.request.TrackBookRequest;
 import com.pls.dto.response.PageResponse;
 import com.pls.dto.response.ReadingEntryResponse;
 import com.pls.dto.response.StatusChangeResponse;
+import com.pls.exception.BusinessRuleException;
 import com.pls.exception.ResourceNotFoundException;
 import com.pls.mapper.ReadingMapper;
 import com.pls.repository.BookRepository;
@@ -29,15 +31,17 @@ public class ReadingService {
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
     private final ReadingStatusPublisher publisher;
+    private final BookService bookService;
 
     public ReadingService(ReadingEntryRepository entryRepository, ReadingStatusChangeRepository changeRepository,
                           BookRepository bookRepository, UserRepository userRepository,
-                          ReadingStatusPublisher publisher) {
+                          ReadingStatusPublisher publisher, BookService bookService) {
         this.entryRepository = entryRepository;
         this.changeRepository = changeRepository;
         this.bookRepository = bookRepository;
         this.userRepository = userRepository;
         this.publisher = publisher;
+        this.bookService = bookService;
     }
 
     // The first status creates the entry; later ones change it. The rules are checked by the status itself (State).
@@ -56,6 +60,17 @@ public class ReadingService {
         // The service does not know who reacts to the change (Observer).
         publisher.statusChanged(entry, previousStatus, newStatus);
         return ReadingMapper.toResponse(entry);
+    }
+
+    // A book you do not own or borrow: find it in the catalogue (or create it), then give it its first status.
+    // One transaction: if the first status is refused, the new book is not saved either.
+    @Transactional
+    public ReadingEntryResponse trackNewBook(Long userId, TrackBookRequest request) {
+        Book book = bookService.findOrCreate(request);
+        if (entryRepository.findByUserIdAndBookId(userId, book.getId()).isPresent()) {
+            throw new BusinessRuleException("You already track \"" + book.getTitle() + "\"");
+        }
+        return changeStatus(userId, book.getId(), request.status());
     }
 
     @Transactional

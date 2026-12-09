@@ -98,10 +98,7 @@ public class Loan {
     }
 
     public LoanStatus status(LocalDate today) {
-        if (isOpen()) {
-            return today.isAfter(dueDate) ? LoanStatus.OVERDUE : LoanStatus.ACTIVE;
-        }
-        return returnDate.isAfter(dueDate) ? LoanStatus.RETURNED_LATE : LoanStatus.RETURNED;
+        return LoanStatus.of(dueDate, returnDate, today);
     }
 
     public Long getId() {

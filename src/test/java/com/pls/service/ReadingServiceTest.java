@@ -4,6 +4,7 @@ import com.pls.domain.entity.Book;
 import com.pls.domain.entity.ReadingEntry;
 import com.pls.domain.entity.User;
 import com.pls.domain.enums.ReadingStatus;
+import com.pls.dto.request.TrackBookRequest;
 import com.pls.exception.BusinessRuleException;
 import com.pls.exception.ResourceNotFoundException;
 import com.pls.repository.BookRepository;
@@ -13,6 +14,8 @@ import com.pls.repository.UserRepository;
 import com.pls.service.observer.ReadingStatusPublisher;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
@@ -32,8 +35,9 @@ class ReadingServiceTest {
     private final BookRepository bookRepository = mock(BookRepository.class);
     private final UserRepository userRepository = mock(UserRepository.class);
     private final ReadingStatusPublisher publisher = mock(ReadingStatusPublisher.class);
+    private final BookService bookService = mock(BookService.class);
     private final ReadingService readingService = new ReadingService(entryRepository,
-            mock(ReadingStatusChangeRepository.class), bookRepository, userRepository, publisher);
+            mock(ReadingStatusChangeRepository.class), bookRepository, userRepository, publisher, bookService);
 
     private final User anna = new User("anna", "anna@example.com", "hash");
     private final Book dune = Book.builder().title("Dune").authors("Frank Herbert").build();
@@ -92,5 +96,39 @@ class ReadingServiceTest {
 
         assertThatThrownBy(() -> readingService.rate(7L, 1L, 5))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("tracking a book you do not own: the book is found or created, then gets its first status")
+    void trackNewBook() {
+        TrackBookRequest request = new TrackBookRequest(null, "The Hobbit", "J. R. R. Tolkien", null, ReadingStatus.TO_READ);
+        Book hobbit = Book.builder().title("The Hobbit").authors("J. R. R. Tolkien").build();
+        ReflectionTestUtils.setField(hobbit, "id", 5L);
+        when(bookService.findOrCreate(request)).thenReturn(hobbit);
+        when(entryRepository.findByUserIdAndBookId(7L, 5L)).thenReturn(Optional.empty());
+        when(bookRepository.findById(5L)).thenReturn(Optional.of(hobbit));
+        when(userRepository.getReferenceById(7L)).thenReturn(anna);
+        when(entryRepository.save(any(ReadingEntry.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var response = readingService.trackNewBook(7L, request);
+
+        assertThat(response.book().title()).isEqualTo("The Hobbit");
+        assertThat(response.status()).isEqualTo(ReadingStatus.TO_READ);
+        verify(publisher).statusChanged(any(ReadingEntry.class), isNull(), eq(ReadingStatus.TO_READ));
+    }
+
+    @Test
+    @DisplayName("tracking a book you already track -> refused, nobody is notified")
+    void trackBookTwice() {
+        TrackBookRequest request = new TrackBookRequest("9780441172719", "Dune", "Frank Herbert", null, ReadingStatus.READ);
+        ReflectionTestUtils.setField(dune, "id", 1L);
+        when(bookService.findOrCreate(request)).thenReturn(dune);
+        when(entryRepository.findByUserIdAndBookId(7L, 1L))
+                .thenReturn(Optional.of(ReadingEntry.start(anna, dune, ReadingStatus.TO_READ)));
+
+        assertThatThrownBy(() -> readingService.trackNewBook(7L, request))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("You already track \"Dune\"");
+        verifyNoInteractions(publisher);
     }
 }

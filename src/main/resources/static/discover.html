@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Discover - Personal Library System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="menu"></header>
+
+<main>
+    <div id="message" class="message" hidden></div>
+
+    <!-- Shown when no user is chosen: search for users -->
+    <div id="search-view">
+        <div class="page-title"><h1>Discover other libraries</h1></div>
+        <form id="user-search" class="filters">
+            <input id="user-query" type="search" placeholder="Search by username">
+            <button type="submit" class="primary">Search</button>
+        </form>
+        <div id="user-results" class="user-results"></div>
+        <div id="user-pager" class="pager"></div>
+    </div>
+
+    <!-- Shown for discover.html?user=bob: Bob's profile and his books -->
+    <div id="user-view" hidden>
+        <p><a href="discover.html">← Back to search</a></p>
+        <div id="profile" class="card profile-card"></div>
+        <div class="filters">
+            <input id="book-search" type="search" placeholder="Search title or author">
+            <label class="inline"><input id="available-only" type="checkbox"> Lendable only</label>
+        </div>
+        <div id="books" class="book-grid"></div>
+        <div id="books-pager" class="pager"></div>
+    </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/discover.js"></script>
+</body>
+</html>

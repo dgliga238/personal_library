@@ -1,0 +1,217 @@
+/* One stylesheet for every page. Colours are defined once here and reused. */
+:root {
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --text: #1f1f1d;
+    --muted: #6b6a66;
+    --border: #e3e1dc;
+    --primary: #2f5d8a;
+    --primary-dark: #244a6e;
+    --green-bg: #e6f2e1; --green-text: #2f6a14;
+    --blue-bg: #e4eef9; --blue-text: #1c5694;
+    --red-bg: #fbe9e9; --red-text: #a12b2b;
+    --grey-bg: #efeeea; --grey-text: #5f5e5a;
+    --amber: #d99a1c;
+    --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+}
+
+h1 { font-size: 22px; font-weight: 600; margin: 0; }
+h2 { font-size: 17px; font-weight: 600; margin: 0 0 12px; }
+a { color: var(--primary); }
+.muted { color: var(--muted); font-size: 13px; }
+
+/* Top menu */
+#menu {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 24px;
+    height: 56px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+}
+#menu .brand { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+#menu nav { display: flex; gap: 20px; }
+#menu nav a, #menu .user a { color: var(--muted); text-decoration: none; padding: 17px 0; border-bottom: 2px solid transparent; }
+#menu a.active { color: var(--text); border-bottom-color: var(--text); }
+#menu .user { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 24px; }
+
+.page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+/* Forms */
+label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+label.inline { display: flex; align-items: center; gap: 6px; margin: 0; }
+input, select, textarea {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    font: inherit;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+input[type="checkbox"], input[type="radio"] { display: inline; width: auto; margin: 0; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue-bg); border-color: var(--primary); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.form-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+button {
+    font: inherit;
+    padding: 7px 14px;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid #cfccc5;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--grey-bg); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { color: #fff; background: var(--primary); border-color: var(--primary); }
+button.primary:hover:not(:disabled) { background: var(--primary-dark); }
+button.danger { color: var(--red-text); }
+button.link { border: none; background: none; padding: 0; color: var(--muted); }
+a.button { display: inline-block; padding: 7px 14px; color: var(--text); text-decoration: none; background: #fff; border: 1px solid #cfccc5; border-radius: var(--radius); }
+a.button:hover { background: var(--grey-bg); }
+a.button.small { padding: 4px 10px; font-size: 13px; }
+button.small { padding: 4px 10px; font-size: 13px; }
+
+/* Search and filter bar */
+.filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.filters input[type="search"] { flex: 1; min-width: 200px; margin: 0; }
+.filters input.genre { width: 180px; margin: 0; }
+
+/* Lists of books */
+.list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.list li { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.list li:last-child { border-bottom: none; }
+.list .info { flex: 1; min-width: 0; }
+.list .title { font-weight: 600; }
+.list .actions { display: flex; gap: 6px; }
+.empty { padding: 32px; text-align: center; color: var(--muted); }
+
+/* Book covers: a real picture, or a coloured box with the first letter */
+.cover { flex-shrink: 0; object-fit: cover; border-radius: 4px; background: var(--grey-bg); }
+.cover.small { width: 44px; height: 64px; }
+.cover.large { width: 120px; height: 176px; }
+.cover.placeholder {
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; color: var(--blue-text); background: var(--blue-bg);
+}
+.cover.small.placeholder { font-size: 20px; }
+.cover.large.placeholder { font-size: 44px; }
+
+/* Status badges */
+.badge { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.badge.green { background: var(--green-bg); color: var(--green-text); }
+.badge.blue { background: var(--blue-bg); color: var(--blue-text); }
+.badge.red { background: var(--red-bg); color: var(--red-text); }
+.badge.grey { background: var(--grey-bg); color: var(--grey-text); }
+
+/* Messages from the backend */
+.message { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 16px; font-size: 14px; }
+.message.error { background: var(--red-bg); color: var(--red-text); }
+.message.success { background: var(--green-bg); color: var(--green-text); }
+
+.pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }
+
+/* Login page */
+.auth-page { max-width: 380px; margin: 64px auto; padding: 0 16px; }
+.auth-page h1 { text-align: center; margin-bottom: 4px; }
+.auth-page .subtitle { text-align: center; margin: 0 0 24px; }
+.auth-page button.primary { width: 100%; margin-top: 4px; }
+.switch { text-align: center; margin-top: 16px; font-size: 14px; }
+
+/* Phones */
+@media (max-width: 640px) {
+    #menu { flex-wrap: wrap; height: auto; padding: 8px 16px; gap: 8px 16px; }
+    #menu nav a, #menu .user a { padding: 4px 0; }
+    main { padding: 16px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    /* Cover and text on the first line; badge and buttons wrap underneath */
+    .list li { flex-wrap: wrap; }
+    .list .info { flex: 1 1 calc(100% - 60px); }
+    .list li > .badge { margin-left: 58px; }
+    .list .actions { margin-left: auto; }
+}
+
+/* ---------- Pages added in parts 2-5 ---------- */
+
+section { margin-bottom: 32px; }
+.section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.section-title h2 { margin: 0; }
+
+/* "Registered user" / "Friend without an account" choice */
+.choice { display: flex; gap: 20px; margin-bottom: 14px; font-size: 14px; }
+.choice label { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text); }
+
+/* Rating stars: five small buttons */
+.stars { display: inline-flex; align-items: center; gap: 2px; }
+.stars button { border: none; background: none; padding: 0 1px; font-size: 20px; line-height: 1; color: #d3d1c7; }
+.stars button.on { color: var(--amber); }
+.stars button:hover:not(:disabled) { background: none; color: var(--amber); }
+.stars .clear { font-size: 12px; color: var(--muted); margin-left: 6px; }
+
+.list select.status { width: auto; margin: 0; padding: 5px 8px; font-size: 13px; }
+.list li.with-details { flex-wrap: wrap; }
+.history { flex-basis: 100%; margin: 4px 0 0 58px; padding: 8px 12px; background: var(--bg); border-radius: var(--radius); font-size: 13px; }
+.history ol { margin: 0; padding-left: 18px; }
+.list .history li { display: list-item; padding: 2px 0; border: none; }
+
+/* Avatar: a circle with the user's initials */
+.avatar {
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%;
+    font-weight: 600; color: var(--blue-text); background: var(--blue-bg);
+}
+.avatar.large { width: 72px; height: 72px; font-size: 26px; }
+
+/* Search results for users */
+.user-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.user-card {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); text-decoration: none;
+}
+.user-card:hover { border-color: var(--primary); }
+
+.profile-card { display: flex; gap: 20px; align-items: flex-start; }
+.profile-card .bio { margin: 6px 0 0; white-space: pre-line; }
+
+/* Another user's books as a grid of covers */
+.book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 16px; }
+.book-card { display: flex; flex-direction: column; gap: 6px; }
+.book-card .cover.large { width: 100%; height: 210px; }
+.book-card .title { font-weight: 600; font-size: 14px; line-height: 1.3; }
+
+dl.details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 16px; font-size: 14px; }
+dl.details dt { color: var(--muted); }
+dl.details dd { margin: 0; }
+
+@media (max-width: 640px) {
+    .history { margin-left: 0; }
+    .profile-card { flex-direction: column; }
+    .book-grid { grid-template-columns: repeat(2, 1fr); }
+}

@@ -3,6 +3,7 @@ package com.pls.controller;
 import com.pls.config.SecurityConfig;
 import com.pls.domain.entity.User;
 import com.pls.domain.enums.ReadingStatus;
+import com.pls.dto.request.TrackBookRequest;
 import com.pls.dto.response.BookResponse;
 import com.pls.dto.response.PageResponse;
 import com.pls.dto.response.ReadingEntryResponse;
@@ -32,6 +33,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -148,5 +150,30 @@ class ReadingControllerTest {
     void needsLogin() throws Exception {
         mockMvc.perform(get("/api/v1/me/reading"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("POST a book you do not own -> 201 with its first status")
+    void trackNewBook() throws Exception {
+        when(readingService.trackNewBook(7L, new TrackBookRequest(null, "Dune", "Frank Herbert", null, ReadingStatus.TO_READ)))
+                .thenReturn(entry(ReadingStatus.TO_READ, null));
+
+        mockMvc.perform(post("/api/v1/me/reading").with(anna())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\": \"Dune\", \"authors\": \"Frank Herbert\", \"status\": \"TO_READ\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.book.title").value("Dune"))
+                .andExpect(jsonPath("$.status").value("TO_READ"));
+    }
+
+    @Test
+    @DisplayName("POST without a title or with a wrong ISBN -> 400")
+    void trackNewBookInvalid() throws Exception {
+        mockMvc.perform(post("/api/v1/me/reading").with(anna())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\": \"123\", \"authors\": \"Frank Herbert\", \"status\": \"TO_READ\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.length()").value(2));
+        verifyNoInteractions(readingService);
     }
 }

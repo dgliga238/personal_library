@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My library - Personal Library System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="menu"></header>
+
+<main>
+    <div class="page-title">
+        <h1>Your library <span id="count" class="muted"></span></h1>
+        <button id="add-button" class="primary">+ Add book</button>
+    </div>
+
+    <div id="message" class="message" hidden></div>
+
+    <!-- Used for both adding a new book and editing one of your copies -->
+    <form id="copy-form" class="card" hidden>
+        <h2 id="form-title">Add a book</h2>
+        <div id="book-fields">
+            <div class="grid-2">
+                <label>Title *<input name="title" maxlength="255"></label>
+                <label>Author(s) *<input name="authors" maxlength="500"></label>
+                <label>ISBN<input name="isbn" placeholder="9780441172719"></label>
+                <label>Genre<input name="genre" maxlength="50" list="genre-list"></label>
+                <label>Publisher<input name="publisher" maxlength="255"></label>
+                <label>Year<input name="publicationYear" type="number" min="1"></label>
+            </div>
+        </div>
+        <div class="grid-2">
+            <label>Condition *
+                <select name="condition">
+                    <option value="NEW">New</option>
+                    <option value="GOOD" selected>Good</option>
+                    <option value="FAIR">Fair</option>
+                    <option value="POOR">Poor</option>
+                </select>
+            </label>
+            <label>Date acquired<input name="acquisitionDate" type="date"></label>
+        </div>
+        <label>Private note (only you can see it)<textarea name="note" rows="2" maxlength="1000"></textarea></label>
+        <label class="inline"><input name="lendable" type="checkbox" checked> I am willing to lend this book</label>
+        <div class="form-actions" style="margin-top: 16px">
+            <button type="submit" class="primary" id="save-button">Add book</button>
+            <button type="button" id="cancel-button">Cancel</button>
+        </div>
+    </form>
+
+    <div class="filters">
+        <input id="search" type="search" placeholder="Search title or author">
+        <input id="genre" class="genre" placeholder="Genre" list="genre-list">
+        <label class="inline"><input id="lendable-only" type="checkbox"> Lendable only</label>
+        <select id="sort" style="width: auto; margin: 0">
+            <option value="title">Sort by title</option>
+            <option value="author">Sort by author</option>
+            <option value="dateAdded">Newest first</option>
+        </select>
+    </div>
+    <datalist id="genre-list"></datalist>
+
+    <ul id="copies" class="list"></ul>
+    <div id="pager" class="pager"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/library.js"></script>
+</body>
+</html>

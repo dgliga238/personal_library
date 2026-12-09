@@ -3,6 +3,7 @@ package com.pls.controller;
 import com.pls.domain.enums.ReadingStatus;
 import com.pls.dto.request.ChangeStatusRequest;
 import com.pls.dto.request.RateRequest;
+import com.pls.dto.request.TrackBookRequest;
 import com.pls.dto.response.PageResponse;
 import com.pls.dto.response.ReadingEntryResponse;
 import com.pls.dto.response.StatusChangeResponse;
@@ -11,14 +12,17 @@ import com.pls.service.ReadingService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -31,6 +35,14 @@ public class ReadingController {
 
     public ReadingController(ReadingService readingService) {
         this.readingService = readingService;
+    }
+
+    // Track a book that is not in your library (title and author, optionally an ISBN).
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReadingEntryResponse trackNewBook(@AuthenticationPrincipal SecurityUser currentUser,
+                                             @Valid @RequestBody TrackBookRequest request) {
+        return readingService.trackNewBook(currentUser.getUserId(), request);
     }
 
     @PutMapping("/{bookId}/status")
